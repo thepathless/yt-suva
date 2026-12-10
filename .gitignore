@@ -1,0 +1,6 @@
+node_modules/
+dist/
+.unlazy/
+GATES.md
+.claude/
+*.log

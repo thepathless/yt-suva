@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>YouTube fixture</title>
+    <style>
+      html,
+      body {
+        margin: 0;
+      }
+      body {
+        font: 14px/1.4 system-ui, sans-serif;
+        background: #f9f9f9;
+      }
+      #movie_player {
+        position: relative;
+        width: 640px;
+        height: 360px;
+        background: #000;
+      }
+      #movie_player video {
+        width: 100%;
+        height: 100%;
+        background: #111;
+      }
+      #owner {
+        padding: 12px 0;
+      }
+      #comments {
+        padding: 10px 0 2400px;
+      }
+      .comment {
+        padding: 4px 0;
+        color: #333;
+      }
+    </style>
+  </head>
+  <body>
+    <ytd-app>
+      <ytd-watch-flexy>
+        <div id="player-container">
+          <div id="movie_player" class="html5-video-player">
+            <video class="html5-main-video" src="/clip.webm" muted playsinline preload="auto"></video>
+          </div>
+        </div>
+        <div id="owner"><a href="/@testchannel">Test Channel</a></div>
+        <div id="comments">
+          <div class="comment">first comment</div>
+          <div class="comment">another comment</div>
+        </div>
+      </ytd-watch-flexy>
+    </ytd-app>
+
+    <script>
+      (function () {
+        var params = new URLSearchParams(location.search);
+        var mode = params.get("mode") || "normal";
+        var box = document.getElementById("movie_player");
+        var video = box.querySelector("video");
+        var calls = [];
+        var limit = 1.5;
+
+        // The clip is a real 30 s file, so currentTime works in both worlds.
+        window.__hsFixture = {
+          mode: mode,
+          calls: calls,
+          swapped: false,
+          time: function () { return video.currentTime; },
+          seek: function (t) {
+            video.currentTime = Number(t) || 0;
+            return video.currentTime;
+          },
+        };
+
+        if (mode === "clamp") {
+          video.addEventListener("ratechange", function () {
+            if (video.playbackRate > limit) video.playbackRate = limit;
+          });
+        }
+
+        box.setPlaybackRate = function (rate) {
+          calls.push(rate);
+          if (mode === "gated") throw new Error("player method is gated");
+          video.playbackRate = mode === "clamp" ? Math.min(rate, limit) : rate;
+        };
+        box.getPlaybackRate = function () {
+          return video.playbackRate;
+        };
+
+        if (mode === "fight") {
+          setTimeout(function () {
+            video.playbackRate = 1.15;
+          }, 1500);
+        }
+
+        if (mode === "swap") {
+          setTimeout(function () {
+            var next = document.createElement("video");
+            next.className = "html5-main-video";
+            next.muted = true;
+            next.playsInline = true;
+            video.parentNode.replaceChild(next, video);
+            window.__hsFixture.swapped = true;
+          }, 1200);
+        }
+      })();
+    </script>
+  </body>
+</html>

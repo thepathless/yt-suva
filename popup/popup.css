@@ -1,0 +1,115 @@
+:root {
+  --card: #ffffff;
+  --line: #e3e3e6;
+  --text: #1b1b1f;
+  --muted: #6b6b74;
+  --accent: #e8b52a;
+  --bad: #b3261e;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --card: #1e1f23;
+    --line: #2e3035;
+    --text: #f2f2f4;
+    --muted: #9a9aa4;
+    --bad: #ff8a80;
+  }
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  width: 250px;
+  margin: 0;
+  padding: 12px;
+  background: var(--card);
+  color: var(--text);
+  font: 13px/1.4 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+
+header .row {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  color: var(--muted);
+  font-size: 12px;
+}
+
+header img {
+  border-radius: 4px;
+}
+
+.rate {
+  margin: 6px 0 10px;
+  font-size: 22px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.rate.clamped {
+  color: #b8860b;
+}
+
+.controls {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  gap: 6px;
+}
+
+button {
+  all: unset;
+  cursor: pointer;
+  text-align: center;
+  padding: 7px 0;
+  border-radius: 8px;
+  border: 1px solid var(--line);
+  font-weight: 600;
+  color: var(--text);
+  background: transparent;
+}
+
+button:hover {
+  background: color-mix(in srgb, var(--text) 7%, transparent);
+}
+
+.controls #minus,
+.controls #plus {
+  font-size: 16px;
+}
+
+.presets {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  margin: 10px 0;
+}
+
+.presets button {
+  padding: 5px 9px;
+  font-size: 12px;
+  border-radius: 999px;
+}
+
+.lock {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin: 6px 0 10px;
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.lock input {
+  accent-color: var(--accent);
+}
+
+.link {
+  width: 100%;
+  border-color: transparent;
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 500;
+}

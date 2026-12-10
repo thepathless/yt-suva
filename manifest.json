@@ -1,0 +1,47 @@
+{
+  "manifest_version": 3,
+  "name": "yt-suva",
+  "version": "1.2.0",
+  "description": "Locks the video speed, gives + and - buttons inside the player, an A-B loop and a mini player. Nothing moves the page.",
+  "permissions": ["storage"],
+  "options_page": "options/options.html",
+  "action": {
+    "default_title": "yt-suva",
+    "default_popup": "popup/popup.html"
+  },
+  "icons": {
+    "16": "icons/16.png",
+    "32": "icons/32.png",
+    "48": "icons/48.png",
+    "128": "icons/128.png"
+  },
+  "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAp7HPUXFtevM6orY0CkMb1lXHZYUlj1dcbojLChux7DQaPdB+CvestrzSGvZB3w5gfdOox7FurZ4e50p29K7Kp625QBCOn3uwnoUlpp3k93aaDfskMbRrnUUg1KJ3pPiV3Uy8tsdfXVhC0fRjokjahtY1l8+YWAtw8zxwPToUqYkkqAc7wiytkEWE9oOpnkkLveT80FuPL46cVaE/eAFDPjACmkdkL3PW0pRKRsmjZdQprcGtZNwCOQC5LGkZuvi5fkIckTGlPG486L766vFoI6LQqSfcuZ6tjNSo3hlXJeYBzdSE+8uwaMlXgu24LwviKWvDeXwIzbbKcAxjmCK6+wIDAQAB",
+  "content_scripts": [
+    {
+      "matches": ["https://www.youtube.com/*", "https://www.youtube-nocookie.com/*"],
+      "run_at": "document_start",
+      "js": [
+        "src/core/names.js",
+        "src/core/util.js",
+        "src/core/dom.js",
+        "options/schema.js",
+        "src/core/store.js",
+        "src/core/selectors.js",
+        "src/ui/hud-styles.js",
+        "src/core/hud.js",
+        "src/core/player.js",
+        "src/core/registry.js",
+        "src/features/speed.js",
+        "src/features/abloop.js",
+        "src/features/mini.js",
+        "src/main.js"
+      ]
+    },
+    {
+      "matches": ["https://www.youtube.com/*", "https://www.youtube-nocookie.com/*"],
+      "run_at": "document_start",
+      "world": "MAIN",
+      "js": ["src/main-world/bridge.js"]
+    }
+  ]
+}

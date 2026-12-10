@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>yt-suva</title>
+    <link rel="stylesheet" href="popup.css" />
+  </head>
+  <body>
+    <header>
+      <div class="row">
+        <img src="../icons/32.png" alt="" width="18" height="18" />
+        <span id="status">Open a YouTube video</span>
+      </div>
+      <div id="rate" class="rate">–</div>
+    </header>
+
+    <div class="controls">
+      <button id="minus" type="button" title="Slower">−</button>
+      <button id="normal" type="button" title="Normal speed, then back">1×</button>
+      <button id="plus" type="button" title="Faster">+</button>
+    </div>
+
+    <div id="presets" class="presets" aria-label="Quick speeds"></div>
+
+    <label class="lock"><input id="lock" type="checkbox" /> Hold the speed</label>
+    <label class="lock"><input id="pill" type="checkbox" /> Show on video</label>
+    <button id="settings" class="link" type="button">All settings</button>
+
+    <script src="../src/core/names.js"></script>
+    <script src="../src/core/util.js"></script>
+    <script src="../src/core/dom.js"></script>
+    <script src="../options/schema.js"></script>
+    <script src="../src/core/store.js"></script>
+    <script src="popup.js"></script>
+  </body>
+</html>
