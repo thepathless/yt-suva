@@ -20,7 +20,14 @@
   let btnPlayPause = null;
   let btnPip = null;
   let progressFill = null;
+  let sbMarks = null;
   let boundVideo = null;
+  // SponsorBlock category colors (canonical, per the SB wiki/config).
+  const SB_COLORS = {
+    sponsor: "#00d400", selfpromo: "#ffff00", interaction: "#cc00ff",
+    intro: "#00ffff", outro: "#0202ed", preview: "#008fd6",
+    music_offtopic: "#ff9900", filler: "#7300ff", poi_highlight: "#ff1684",
+  };
   let statusTimer = 0;
 
   function settings() {
@@ -79,6 +86,7 @@
 
     statusEl = D.el("div", { class: "status" });
     marker = D.el("div", { class: "marker" });
+    sbMarks = D.el("div", { class: "sb-segments" });
     const progressTrack = D.el("div", { class: "mini-progress" });
     progressFill = D.el("div", { class: "mini-progress-fill" });
     progressTrack.appendChild(progressFill);
@@ -106,6 +114,7 @@
     root.appendChild(pill);
     root.appendChild(statusEl);
     root.appendChild(marker);
+    root.appendChild(sbMarks);
     root.appendChild(progressTrack);
     box.appendChild(host);
     bindVideo();
@@ -191,6 +200,23 @@
     setMarker(s.a, s.b, HS.player ? HS.player.duration() : 0);
   }
 
+  /** Colored SponsorBlock segment marks on the same line as the loop band. */
+  function setSbSegments(list, duration) {
+    if (!sbMarks) return;
+    while (sbMarks.firstChild) sbMarks.removeChild(sbMarks.firstChild);
+    const segs = Array.isArray(list) ? list : [];
+    const dur = Number(duration) || 0;
+    segs.forEach((s) => {
+      if (!s || !(dur > 0) || !(s.end > s.start)) return;
+      const el = D.el("div", { class: "sb-mark" });
+      el.style.left = (s.start / dur) * 100 + "%";
+      el.style.width = Math.max(0.4, ((s.end - s.start) / dur) * 100) + "%";
+      el.style.background = SB_COLORS[s.category] || "#00d400";
+      sbMarks.appendChild(el);
+    });
+    sbMarks.classList.toggle("show", sbMarks.childElementCount > 0);
+  }
+
   function setMarker(a, b, duration) {
     if (!marker) return;
     const on = settings()["loop.marks"] !== false && a != null && b != null && duration > 0;
@@ -225,7 +251,7 @@
     statusEl = null;
     marker = null;
     btnMinus = btnPlus = btnNormal = btnA = btnB = btnClear = null;
-    btnPlayPause = btnPip = progressFill = null;
+    btnPlayPause = btnPip = progressFill = sbMarks = null;
     boundVideo = null;
   }
 
@@ -233,6 +259,7 @@
     ensure,
     paint,
     setProgress,
+    setSbSegments,
     flash,
     setLoop,
     setMarker,

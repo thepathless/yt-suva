@@ -219,6 +219,44 @@ try {
   const shot2 = await shot("mini-real-progress.png");
   phase("progress", prog.pinned && prog.trackDisplay === "block" && Math.abs(prog.pct - prog.actualPct) <= 3, { ...prog, shot: shot2 });
 
+  // Return YouTube Dislike: a compact count span inside a visible dislike button.
+  const dislike = JSON.parse(await evaluate(`(() => {
+    const spans = [...document.querySelectorAll('dislike-button-view-model button [data-hs-dislike]')];
+    const visible = spans.map((s) => { const r = s.getBoundingClientRect(); return { text: s.textContent, w: Math.round(r.width) }; }).filter((x) => x.w > 0);
+    return JSON.stringify({ spans: spans.length, visible });
+  })()`));
+  phase("dislike", dislike.visible.length > 0 && /[0-9]/.test(dislike.visible[0].text), dislike);
+
+  // SponsorBlock: marks must match the live API for this video, and if the
+  // API has a segment, playing into it must seek past its end.
+  const sb = JSON.parse(await evaluate(`(async () => {
+    const CATS = ["sponsor","selfpromo","interaction","intro","outro"];
+    const id = new URLSearchParams(location.search).get("v") || "";
+    const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(id));
+    const p = [...new Uint8Array(buf)].map((b) => b.toString(16).padStart(2, "0")).join("").slice(0, 5);
+    let segs = [];
+    try {
+      const res = await fetch("https://sponsor.ajay.app/api/skipSegments/" + p + "?categories=" + encodeURIComponent(JSON.stringify(CATS)));
+      if (res.ok) {
+        const data = await res.json();
+        const hit = Array.isArray(data) ? data.find((e) => e && e.videoID === id) : null;
+        segs = hit ? hit.segments : [];
+      }
+    } catch (e) { return JSON.stringify({ error: String(e && e.message || e) }); }
+    segs = segs.filter((s) => CATS.includes(s.category) && (s.actionType || "skip") === "skip");
+    const host = document.querySelector('#movie_player [data-hs-hud]');
+    const marks = host && host.shadowRoot ? host.shadowRoot.querySelectorAll('.sb-mark').length : -1;
+    window.__sbSegEnd = segs.length ? segs[0].segment[1] : null;
+    window.__sbSegStart = segs.length ? segs[0].segment[0] : null;
+    return JSON.stringify({ apiCount: segs.length, marks, first: segs.length ? [segs[0].segment[0], segs[0].segment[1], segs[0].category] : null });
+  })()`));
+  let sbSkipped = null;
+  if (sb.apiCount > 0 && sb.marks === sb.apiCount) {
+    await evaluate(`(() => { const v = document.querySelector('#movie_player video'); v.currentTime = Math.max(0, window.__sbSegStart - 1); if (v.paused) v.play().catch(() => {}); return true; })()`);
+    sbSkipped = await waitFor("window.__sbSegEnd != null && document.querySelector('#movie_player video').currentTime > window.__sbSegEnd - 0.3", 6000);
+  }
+  phase("sponsorblock", !sb.error && sb.marks === sb.apiCount && (sb.apiCount === 0 || sbSkipped === true), { ...sb, sbSkipped });
+
   // Wheel back to the top: the video must be given back to the page AT ITS
   // ORIGINAL SIZE (a class-only check passed while the box stayed mini).
   // First sabotage the two signed-in failure modes: YouTube detaches our

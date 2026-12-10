@@ -305,6 +305,71 @@ test("a swapped video element is re-locked", async () => {
   assert.equal(await h.waitForRate(2, 12000), 2);
 });
 
+test("sponsorblock skips a sponsor segment", async () => {
+  await h.navigate(url("SB0000000001"));
+  await h.waitForRate(2);
+  await h.waitForFn("!!window.__hsFixture && document.querySelector('#movie_player video').duration > 1", 8000);
+  const marksReady = await h.waitForFn(
+    "document.querySelector('#movie_player [data-hs-hud]').shadowRoot.querySelectorAll('.sb-mark').length >= 2",
+    8000
+  );
+  assert.equal(marksReady, true, "no sponsor segments were fetched/rendered");
+  await h.evaluate("window.__hsFixture.seek(23)");
+  await h.evaluate("document.querySelector('#movie_player video').play().catch(() => {}); true");
+  const jumped = await h.waitForFn("window.__hsFixture.time() > 27.2", 6000);
+  assert.equal(jumped, true, "playback never skipped past the sponsor segment, at " + (await h.evaluate("window.__hsFixture.time()")));
+});
+
+test("sponsorblock marks segments with category colors", async () => {
+  await h.navigate(url("SB0000000002"));
+  await h.waitForRate(2);
+  await h.waitForFn("!!window.__hsFixture && document.querySelector('#movie_player video').duration > 1", 8000);
+  const ready = await h.waitForFn(
+    "document.querySelector('#movie_player [data-hs-hud]').shadowRoot.querySelectorAll('.sb-mark').length >= 2",
+    8000
+  );
+  assert.equal(ready, true, "segment marks did not render");
+  const marks = JSON.parse(
+    await h.evaluate(`(() => {
+      const host = document.querySelector('#movie_player [data-hs-hud]');
+      return JSON.stringify([...host.shadowRoot.querySelectorAll('.sb-mark')].map((m) => ({
+        left: parseFloat(m.style.left || "0"),
+        width: parseFloat(m.style.width || "0"),
+        bg: getComputedStyle(m).backgroundColor,
+      })));
+    })()`)
+  );
+  const sponsor = marks.find((m) => m.bg === "rgb(0, 212, 0)");
+  assert.ok(sponsor, "no green sponsor mark: " + JSON.stringify(marks));
+  assert.ok(Math.abs(sponsor.left - 80) <= 1.5, "sponsor mark left off: " + sponsor.left);
+  assert.ok(Math.abs(sponsor.width - 10) <= 1.5, "sponsor mark width off: " + sponsor.width);
+  assert.ok(marks.some((m) => m.bg === "rgb(204, 0, 255)"), "no magenta interaction mark: " + JSON.stringify(marks));
+});
+
+test("dislike count shows in the dislike button", async () => {
+  await h.navigate(url("RYD000000001"));
+  await h.waitForRate(2);
+  const shown = await h.waitForFn(
+    "!!document.querySelector('dislike-button-view-model button [data-hs-dislike]')",
+    8000
+  );
+  assert.equal(shown, true, "no dislike count span was added");
+  const text = await h.evaluate("document.querySelector('dislike-button-view-model button [data-hs-dislike]').textContent");
+  assert.equal(text, "6.8K");
+});
+
+test("dislike count absent when the votes API fails", async () => {
+  await h.navigate(url("FAIL50000001"));
+  await h.waitForRate(2);
+  await h.sleep(2500);
+  assert.equal(
+    await h.evaluate("!!document.querySelector('dislike-button-view-model button [data-hs-dislike]')"),
+    false,
+    "a count span appeared despite the API failure"
+  );
+  assert.equal(await h.rate(), 2, "the failed fetch disturbed playback");
+});
+
 test("our own code logs no uncaught errors", async () => {
   const lines = h
     .console()

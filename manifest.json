@@ -2,8 +2,9 @@
   "manifest_version": 3,
   "name": "yt-suva",
   "version": "1.2.0",
-  "description": "Locks the video speed, gives + and - buttons inside the player, an A-B loop and a mini player. Nothing moves the page.",
+  "description": "Locks the video speed, gives + and - buttons inside the player, an A-B loop, a mini player, sponsor skipping and dislike counts. Nothing moves the page.",
   "permissions": ["storage"],
+  "host_permissions": ["https://sponsor.ajay.app/*", "https://returnyoutubedislikeapi.com/*"],
   "options_page": "options/options.html",
   "action": {
     "default_title": "yt-suva",
@@ -34,6 +35,8 @@
         "src/features/speed.js",
         "src/features/abloop.js",
         "src/features/mini.js",
+        "src/features/sponsorblock.js",
+        "src/features/dislikes.js",
         "src/main.js"
       ]
     },

@@ -110,6 +110,36 @@ async function serveFixture() {
         res.end(clip);
         return;
       }
+      // Fake Return YouTube Dislike API. A videoId containing FAIL500 gets a 500.
+      if (String(req.url).indexOf("/votes") === 0) {
+        const vid = new URL(req.url, "https://fixture.invalid").searchParams.get("videoId") || "";
+        const fail = vid.indexOf("FAIL500") >= 0;
+        const body = fail
+          ? "boom"
+          : JSON.stringify({ id: vid, likes: 12345, dislikes: 6789, rating: 4.2, viewCount: 99999, deleted: false });
+        res.writeHead(fail ? 500 : 200, {
+          "content-type": "application/json",
+          "access-control-allow-origin": "*",
+          "cache-control": "no-store",
+        });
+        res.end(body);
+        return;
+      }
+      // Fake SponsorBlock API (plain-array shape; the extension also speaks
+      // the hashed shape the real API returns).
+      if (String(req.url).indexOf("/api/skipSegments") === 0) {
+        const body = JSON.stringify([
+          { UUID: "fixture-seg-sponsor", segment: [24, 27], category: "sponsor", actionType: "skip", videoDuration: 30, votes: 3, locked: false },
+          { UUID: "fixture-seg-interaction", segment: [14, 16], category: "interaction", actionType: "skip", videoDuration: 30, votes: 1, locked: false },
+        ]);
+        res.writeHead(200, {
+          "content-type": "application/json",
+          "access-control-allow-origin": "*",
+          "cache-control": "no-store",
+        });
+        res.end(body);
+        return;
+      }
       res.writeHead(200, {
         "content-type": "text/html; charset=utf-8",
         "cache-control": "no-store",
@@ -224,7 +254,7 @@ export async function start(options = {}) {
     "--load-extension=" + EXT_DIR,
     "--remote-debugging-port=" + debugPort,
     "--ignore-certificate-errors",
-    `--host-resolver-rules=MAP www.youtube.com:443 127.0.0.1:${server.port},MAP www.youtube-nocookie.com:443 127.0.0.1:${server.port}`,
+    `--host-resolver-rules=MAP www.youtube.com:443 127.0.0.1:${server.port},MAP www.youtube-nocookie.com:443 127.0.0.1:${server.port},MAP sponsor.ajay.app:443 127.0.0.1:${server.port},MAP returnyoutubedislikeapi.com:443 127.0.0.1:${server.port}`,
     "about:blank",
   ].concat(options.args || []);
 

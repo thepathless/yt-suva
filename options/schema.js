@@ -6,6 +6,7 @@
   const sections = [
     { id: "speed", title: "Speed", help: "The speed we hold, the buttons and the limits." },
     { id: "player", title: "Player", help: "The pill inside the player, the loop marks and the mini player." },
+    { id: "extras", title: "Extras", help: "SponsorBlock skipping and dislike counts. Segment data: SponsorBlock (CC BY-NC-SA 3.0). Dislike counts: returnyoutubedislike.com." },
     { id: "advanced", title: "Advanced", help: "Pause the extension or go back to the defaults." },
   ];
 
@@ -124,6 +125,22 @@
       step: 10,
       label: "Mini player width",
       help: "In pixels. The height follows at 16:9.",
+    },
+    {
+      id: "sb.enabled",
+      section: "extras",
+      type: "boolean",
+      default: true,
+      label: "Skip sponsors",
+      help: "SponsorBlock: auto-skip sponsor, self-promo, interaction, intro and outro segments, marked on the progress line.",
+    },
+    {
+      id: "ryd.enabled",
+      section: "extras",
+      type: "boolean",
+      default: true,
+      label: "Show dislike count",
+      help: "Return YouTube Dislike: the dislike count next to the dislike button.",
     },
     {
       id: "loop.marks",

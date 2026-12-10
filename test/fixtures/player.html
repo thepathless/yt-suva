@@ -26,6 +26,13 @@
       #owner {
         padding: 12px 0;
       }
+      #like-row {
+        padding: 8px 0;
+      }
+      #like-row button {
+        cursor: pointer;
+        padding: 6px 10px;
+      }
       #comments {
         padding: 10px 0 2400px;
       }
@@ -42,6 +49,10 @@
           <div id="movie_player" class="html5-video-player">
             <video class="html5-main-video" src="/clip.webm" muted playsinline preload="auto"></video>
           </div>
+        </div>
+        <div id="like-row">
+          <like-button-view-model><button aria-label="like this video along with 100 other people"><span>100</span></button></like-button-view-model>
+          <dislike-button-view-model><button aria-label="Dislike this video"></button></dislike-button-view-model>
         </div>
         <div id="owner"><a href="/@testchannel">Test Channel</a></div>
         <div id="comments">

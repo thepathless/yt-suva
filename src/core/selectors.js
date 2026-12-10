@@ -6,6 +6,7 @@
   const list = [
     { id: "player", css: "#movie_player, .html5-video-player", desc: "The player box. The pill and the mini player use it." },
     { id: "video", css: "#movie_player video, video.html5-main-video", desc: "The video element." },
+    { id: "dislike-btn", css: "dislike-button-view-model button", desc: "Dislike buttons (several responsive variants; the count span goes in every one)." },
   ];
 
   const byId = Object.create(null);

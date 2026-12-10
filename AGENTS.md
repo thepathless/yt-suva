@@ -6,7 +6,7 @@ dependencies, no service worker: files load from disk exactly as listed in
 
 ## Commands
 
-- `npm test` — all 37 tests. Runs the real extension in headless Chrome.
+- `npm test` — all 42 tests. Runs the real extension in headless Chrome.
 - One file: `node --test test/run.test.mjs` (add `--test-concurrency=1` when
   running several; each file spawns its own browser).
 - The harness needs a Chromium browser (`HS_BROWSER`, then `HS_HELIUM`, default

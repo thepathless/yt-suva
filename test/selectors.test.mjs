@@ -27,7 +27,7 @@ after(async () => {
 
 test("the registry has the hooks we expect", () => {
   const ids = S.list.map((row) => row.id).sort().join(",");
-  assert.equal(ids, "player,video");
+  assert.equal(ids, "dislike-btn,player,video");
   S.list.forEach((row) => {
     assert.ok(row.css && row.css.length > 3, "row without css: " + row.id);
     assert.ok(row.desc, "row without a description: " + row.id);

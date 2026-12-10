@@ -16,7 +16,7 @@ const S = loadSchema();
 
 test("schema loads", () => {
   assert.ok(S);
-  assert.equal(S.sections.length, 3);
+  assert.equal(S.sections.length, 4);
 });
 
 test("every section has rows", () => {
@@ -71,4 +71,6 @@ test("the defaults the user asked for are there", () => {
   assert.equal(d["hud.enabled"], true);
   assert.equal(d["player.mini"], true);
   assert.equal(d["loop.marks"], true);
+  assert.equal(d["sb.enabled"], true);
+  assert.equal(d["ryd.enabled"], true);
 });

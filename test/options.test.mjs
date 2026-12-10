@@ -18,10 +18,10 @@ test("the extension id matches the manifest key", () => {
   assert.equal(h.id, "hpaoecipmhhoglpaboagmgdpicgomkno");
 });
 
-test("the options page shows three sections and their rows", async () => {
+test("the options page shows four sections and their rows", async () => {
   await h.navigate(optionsUrl);
   const nav = await h.evaluate("document.querySelectorAll('#nav .nav-item').length");
-  assert.equal(nav, 3, "nav items: " + nav);
+  assert.equal(nav, 4, "nav items: " + nav);
   const rows = await h.evaluate("document.querySelectorAll('[data-section=\"speed\"] [data-option]').length");
   assert.ok(rows >= 6, "speed rows: " + rows);
   assert.equal(await h.evaluate("!!document.querySelector('input[data-option=\"speed.default\"]')"), true);
@@ -106,4 +106,15 @@ test("the show-on-video switch hides the pill on the page", async () => {
   assert.equal(await h.waitForFn("!!document.querySelector('input[data-option=\"hud.enabled\"]')", 4000), true);
   await h.evaluate("document.querySelector('input[data-option=\"hud.enabled\"]').click(); true");
   await h.waitForValue("chrome.storage.local.get('settings').then((r) => r.settings['hud.enabled'])", true);
+});
+
+test("the extras section toggles persist", async () => {
+  await h.navigate(optionsUrl);
+  await h.evaluate("document.querySelectorAll('#nav .nav-item')[2].click(); true");
+  assert.equal(await h.waitForFn("!!document.querySelector('input[data-option=\"sb.enabled\"]')", 4000), true, "no sb.enabled toggle in extras");
+  assert.equal(await h.waitForFn("!!document.querySelector('input[data-option=\"ryd.enabled\"]')", 4000), true, "no ryd.enabled toggle in extras");
+  await h.evaluate("document.querySelector('input[data-option=\"sb.enabled\"]').click(); true");
+  await h.waitForValue("chrome.storage.local.get('settings').then((r) => r.settings['sb.enabled'])", false);
+  await h.evaluate("document.querySelector('input[data-option=\"sb.enabled\"]').click(); true");
+  await h.waitForValue("chrome.storage.local.get('settings').then((r) => r.settings['sb.enabled'])", true);
 });

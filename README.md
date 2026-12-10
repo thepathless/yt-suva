@@ -32,6 +32,15 @@ the zip + Load unpacked is the install.
   the video out of the page into the floating picture-in-picture window. A
   thin red bar along the bottom shows how much has been played, like
   YouTube's own mini player. `×` closes it until the next video.
+- **Skip sponsors.** SponsorBlock segments (sponsor, self-promo, interaction,
+  intro, outro) are auto-skipped and marked in color on the progress line.
+- **Dislike counts.** The dislike count from the Return YouTube Dislike API
+  shows next to the dislike button again.
+
+Segment data is from [SponsorBlock](https://wiki.sponsor.ajay.app/w/API_Docs)
+(CC BY-NC-SA 3.0). Dislike counts are from
+[returnyoutubedislike.com](https://returnyoutubedislike.com). Turn either off
+under Settings → Extras. Fetch failures leave the page untouched.
 
 ## Install in Chrome
 
@@ -86,7 +95,7 @@ both rules match a page again.
 npm test
 ```
 
-37 tests. They start a real Chromium browser headless (Chrome, Helium or
+42 tests. They start a real Chromium browser headless (Chrome, Helium or
 whatever `HS_BROWSER` points at) with the extension loaded and serve a local
 HTTPS page that looks like a watch page with a real 30 s video.
 No npm packages. Files run one at a time: each one starts its own browser.
@@ -112,7 +121,8 @@ it caught failures the fixture tests cannot (video sizing, click stacking).
 ## Notes
 
 - Manifest V3, plain JavaScript, no build step, no service worker.
-- `permissions: ["storage"]` only. No network calls.
+- `permissions: ["storage"]`, plus `host_permissions` for the SponsorBlock
+  and Return YouTube Dislike APIs (read-only GETs, no account, no tracking).
 - Settings live in `chrome.storage.local`.
 - Firefox: the code is engine-neutral. A port needs a manifest with
   `browser_specific_settings.gecko.id`; `world: "MAIN"` works in Firefox 128

@@ -121,6 +121,17 @@ button.on { background: rgba(255, 255, 255, 0.22); }
   display: none;
 }
 .marker.show { display: block; }
+.sb-segments {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 48px;
+  height: 3px;
+  pointer-events: none;
+  display: none;
+}
+.sb-segments.show { display: block; }
+.sb-mark { position: absolute; top: 0; height: 100%; border-radius: 2px; opacity: 0.9; }
 @media (prefers-reduced-motion: reduce) {
   .pill, .status { transition: none; }
 }
