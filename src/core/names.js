@@ -3,6 +3,7 @@
   NAME: "yt-suva",
   TAG: "yt-suva",
   STORE_SETTINGS: "settings",
+  STORE_MEMORY: "memory",
   MSG: {
     SET_RATE: "set-rate",
     RATE_RESULT: "rate-result",

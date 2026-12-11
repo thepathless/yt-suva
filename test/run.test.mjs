@@ -64,6 +64,17 @@ test("the + and - buttons change the speed and the lock keeps it", async () => {
   assert.equal(await h.rate(), 2);
 });
 
+test("the last picked speed is remembered on the next video", async () => {
+  await h.navigate(url("MEMSPEED001"));
+  await h.waitForRate(2);
+  await h.hudClick("plus");
+  assert.equal(await h.waitForRate(2.1, 5000), 2.1);
+  await h.navigate(url("MEMSPEED002"));
+  assert.equal(await h.waitForRate(2.1, 8000), 2.1, "the new video did not continue at the last picked speed");
+  await h.hudClick("minus");
+  assert.equal(await h.waitForRate(2, 5000), 2);
+});
+
 test("keyboard presses do nothing now", async () => {
   await h.navigate(url("KEYOFF000001"));
   await h.waitForRate(2);
@@ -156,6 +167,47 @@ test("the mini player pins on scroll and gives the page height back", async () =
   await h.scrollTo(0);
   await h.sleep(600);
   assert.equal(await h.evaluate("document.querySelector('#movie_player').classList.contains('hs-pinned')"), false);
+});
+
+test("the mini player position is remembered on the next video", async () => {
+  await h.navigate(url("MEMMINI0001"));
+  await h.waitForRate(2);
+  await h.scrollTo(900);
+  await h.sleep(600);
+  assert.equal(await h.evaluate("document.querySelector('#movie_player').classList.contains('hs-pinned')"), true);
+  await h.evaluate(`(() => {
+    const box = document.querySelector('#movie_player');
+    const r = box.getBoundingClientRect();
+    const x0 = r.left + 100, y0 = r.top + 60;
+    box.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, clientX: x0, clientY: y0, pointerId: 9, button: 0 }));
+    window.dispatchEvent(new PointerEvent('pointermove', { bubbles: true, clientX: x0 - 180, clientY: y0 - 120, pointerId: 9 }));
+    window.dispatchEvent(new PointerEvent('pointerup', { bubbles: true, clientX: x0 - 180, clientY: y0 - 120, pointerId: 9 }));
+    return true;
+  })()`);
+  await h.sleep(500);
+  const dragged = JSON.parse(
+    await h.evaluate(`(() => {
+      const r = document.querySelector('#movie_player').getBoundingClientRect();
+      return JSON.stringify({ left: Math.round(r.left), top: Math.round(r.top) });
+    })()`)
+  );
+  await h.navigate(url("MEMMINI0002"));
+  await h.waitForRate(2);
+  await h.scrollTo(900);
+  await h.sleep(700);
+  assert.equal(await h.evaluate("document.querySelector('#movie_player').classList.contains('hs-pinned')"), true);
+  const after = JSON.parse(
+    await h.evaluate(`(() => {
+      const r = document.querySelector('#movie_player').getBoundingClientRect();
+      return JSON.stringify({ left: Math.round(r.left), top: Math.round(r.top) });
+    })()`)
+  );
+  assert.ok(
+    Math.abs(after.left - dragged.left) <= 40 && Math.abs(after.top - dragged.top) <= 40,
+    "mini opened at " + JSON.stringify(after) + ", dragged to " + JSON.stringify(dragged)
+  );
+  await h.scrollTo(0);
+  await h.sleep(500);
 });
 
 test("the mini player closes and does not come back until the next video", async () => {

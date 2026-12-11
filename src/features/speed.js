@@ -24,7 +24,10 @@
   }
 
   function want() {
-    return desired != null ? desired : target();
+    if (desired != null) return desired;
+    // Continue at the last speed the user picked, across videos and restarts.
+    const m = HS.store.memory ? HS.store.memory().speed : null;
+    return m != null ? m : target();
   }
 
   function active() {
@@ -82,6 +85,7 @@
     const cur = HS.player.currentRate() || 1;
     const next = U.round2(U.clamp(cur + delta, min, max));
     desired = next;
+    await HS.store.memSet({ speed: next });
     const res = await HS.player.setRate(next);
     if (res.clamped) HS.hud.flash("YouTube clamped this speed", { clamped: true, hold: 2200 });
     else HS.hud.flash(fmt(res.actual));
@@ -102,7 +106,7 @@
   function resetForNewVideo() {
     applies = 0;
     released = false;
-    desired = null;
+    // desired stays: the last picked speed continues on the next video.
   }
 
   HS.registry.add({
@@ -137,7 +141,12 @@
         return;
       }
       if (next["speed.lock"]) {
-        if (changed) desired = null;
+        if (changed) {
+          // A new locked speed in settings becomes the remembered speed.
+          desired = null;
+          const d = Number(def);
+          HS.store.memSet({ speed: Number.isFinite(d) && d > 0 ? d : null });
+        }
         released = false;
         applies = 0;
         apply("settings");

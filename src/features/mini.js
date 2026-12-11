@@ -232,6 +232,10 @@
       };
       document.addEventListener("click", swallow, { capture: true, once: true });
       setTimeout(() => document.removeEventListener("click", swallow, { capture: true }), 350);
+      // Remember the spot: the next pin (even on the next video, after a
+      // restart) opens where the user left it. Clamped to the viewport at
+      // pin time if the window has shrunk since.
+      if (dragPos) HS.store.memSet({ miniPos: { left: Math.round(dragPos.left), top: Math.round(dragPos.top) } });
     }
     drag = null;
   }
@@ -394,6 +398,8 @@
     init() {
       if (bound) return;
       bound = true;
+      const saved = HS.store.memory ? HS.store.memory().miniPos : null;
+      if (saved) dragPos = { left: saved.left, top: saved.top };
       window.addEventListener("scroll", throttled, { passive: true, capture: true });
       window.addEventListener("resize", throttled, { passive: true });
       // Some browsers do not send fullscreenchange to the page. A slow check
@@ -411,7 +417,7 @@
     },
     onVideo() {
       dismissed = false;
-      dragPos = null;
+      // dragPos stays: a remembered spot applies to the next video too.
       unpin();
       throttled();
     },

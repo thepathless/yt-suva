@@ -86,7 +86,7 @@ both rules match a page again.
 npm test
 ```
 
-37 tests. They start a real Chromium browser headless (Chrome, Helium or
+39 tests. They start a real Chromium browser headless (Chrome, Helium or
 whatever `HS_BROWSER` points at) with the extension loaded and serve a local
 HTTPS page that looks like a watch page with a real 30 s video.
 No npm packages. Files run one at a time: each one starts its own browser.
@@ -101,7 +101,7 @@ No npm packages. Files run one at a time: each one starts its own browser.
 ## Development
 
 ```
-npm test                              # 37 tests, real headless Chromium, local fixture page
+npm test                              # 39 tests, real headless Chromium, local fixture page
 node scripts/real-mini-probe.mjs      # real youtube.com with real mouse input (needs network)
 npm run chrome                        # open a test Chrome window with the extension loaded
 ```

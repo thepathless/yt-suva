@@ -6,6 +6,7 @@
   const U = HS.util;
 
   let settings = null;
+  let memory = { speed: null, miniPos: null };
   const listeners = [];
   let area = null;
 
@@ -33,9 +34,35 @@
     return settings || HS.schema.defaults();
   }
 
+  /** Last-used choices that are not settings: the speed the user picked
+   *  with +/-, and where they dragged the mini player. Survives videos and
+   *  browser restarts; validated on the way in. */
+  function cleanMemory(raw) {
+    const out = { speed: null, miniPos: null };
+    if (!raw || typeof raw !== "object") return out;
+    const sp = Number(raw.speed);
+    if (Number.isFinite(sp) && sp >= 0.25 && sp <= 16) out.speed = sp;
+    const p = raw.miniPos;
+    if (p && Number.isFinite(Number(p.left)) && Number.isFinite(Number(p.top))) {
+      out.miniPos = { left: Number(p.left), top: Number(p.top) };
+    }
+    return out;
+  }
+
+  function mem() {
+    return memory;
+  }
+
+  async function memSet(patch) {
+    memory = Object.assign({}, memory, cleanMemory(Object.assign({}, memory, patch)));
+    await storage().set({ [N.STORE_MEMORY]: memory });
+  }
+
   async function load() {
     const got = await storage().get(N.STORE_SETTINGS);
     settings = migrate(got[N.STORE_SETTINGS]);
+    const gotMem = await storage().get(N.STORE_MEMORY);
+    memory = cleanMemory(gotMem[N.STORE_MEMORY]);
     return settings;
   }
 
@@ -97,5 +124,5 @@
     notify();
   }
 
-  HS.store = { load, state, get, set, resetSection, resetAll, subscribe };
+  HS.store = { load, state, get, set, resetSection, resetAll, subscribe, memory: mem, memSet };
 })();
