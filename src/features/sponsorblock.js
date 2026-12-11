@@ -138,6 +138,12 @@
       if (id !== segVideoId) load(id);
     },
     onNav() {
+      // Leaving the watch page must drop the marks immediately: the player
+      // element (and our HUD inside it) survives into YouTube's miniplayer.
+      if (U.pageKind() !== "watch") {
+        clearAll();
+        return;
+      }
       const id = HS.player.videoId || "";
       if (id && id !== segVideoId && enabled()) load(id);
     },

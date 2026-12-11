@@ -95,7 +95,7 @@ both rules match a page again.
 npm test
 ```
 
-42 tests. They start a real Chromium browser headless (Chrome, Helium or
+43 tests. They start a real Chromium browser headless (Chrome, Helium or
 whatever `HS_BROWSER` points at) with the extension loaded and serve a local
 HTTPS page that looks like a watch page with a real 30 s video.
 No npm packages. Files run one at a time: each one starts its own browser.

@@ -370,6 +370,23 @@ test("dislike count absent when the votes API fails", async () => {
   assert.equal(await h.rate(), 2, "the failed fetch disturbed playback");
 });
 
+test("sponsorblock marks clear on a video with no segments", async () => {
+  await h.navigate(url("SB0000000003"));
+  await h.waitForRate(2);
+  const shown = await h.waitForFn(
+    "document.querySelector('#movie_player [data-hs-hud]').shadowRoot.querySelectorAll('.sb-mark').length >= 2",
+    8000
+  );
+  assert.equal(shown, true, "marks never rendered on the segmented video");
+  await h.navigate(url("NOSEG0000001"));
+  await h.waitForRate(2);
+  const cleared = await h.waitForFn(
+    "document.querySelector('#movie_player [data-hs-hud]').shadowRoot.querySelectorAll('.sb-mark').length === 0",
+    8000
+  );
+  assert.equal(cleared, true, "stale marks from the previous video stayed visible");
+});
+
 test("our own code logs no uncaught errors", async () => {
   const lines = h
     .console()

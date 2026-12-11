@@ -128,6 +128,12 @@ async function serveFixture() {
       // Fake SponsorBlock API (plain-array shape; the extension also speaks
       // the hashed shape the real API returns).
       if (String(req.url).indexOf("/api/skipSegments") === 0) {
+        // The hashed prefix of the fixture id NOSEG0000001 (see run.test.mjs).
+        if (String(req.url).indexOf("/api/skipSegments/d4bfb") === 0) {
+          res.writeHead(404, { "content-type": "text/plain", "access-control-allow-origin": "*" });
+          res.end("not found");
+          return;
+        }
         const body = JSON.stringify([
           { UUID: "fixture-seg-sponsor", segment: [24, 27], category: "sponsor", actionType: "skip", videoDuration: 30, votes: 3, locked: false },
           { UUID: "fixture-seg-interaction", segment: [14, 16], category: "interaction", actionType: "skip", videoDuration: 30, votes: 1, locked: false },
